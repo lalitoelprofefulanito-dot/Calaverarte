@@ -61,6 +61,8 @@ jobs:
     # Playwright 1.56 no instala navegadores en ubuntu-latest (26.04); 24.04 sí está soportado.
     runs-on: ubuntu-24.04
     continue-on-error: true
+    # Si GitHub se atora instalando navegadores, la tarea se detiene sola.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
