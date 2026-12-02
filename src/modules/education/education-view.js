@@ -6,6 +6,9 @@ import { generatePoem } from '../generator/generation-service.js';
 import { printContent, copyText } from '../export/print-service.js';
 import { newSeed } from '../../core/rng.js';
 
+/** Título acortado para que la opción del menú no sea más larga que la pantalla del celular. */
+const shortTitle = (title, max = 24) => (title.length > max ? `${title.slice(0, max - 1).trimEnd()}…` : title);
+
 const SAMPLE_NAMES = { preescolar: 'Lupita', 'primaria-baja': 'Mateo', 'primaria-alta': 'la maestra Rosa', secundaria: 'el prefecto Juan', general: 'Don Chucho' };
 
 /** Hoja de actividad (pantalla e impresión). */
@@ -54,7 +57,7 @@ export function renderEducation(app) {
   const profileSelect = select(PROFILES, app.lastForm?.level && app.lastForm.level !== 'general' ? app.lastForm.level : 'primaria-baja');
   const typeSelect = select(ACTIVITY_TYPES, 'completar');
   const sourceSelect = select([
-    { id: 'actual', label: app.session ? `La calaverita abierta: «${app.session.poem.title}»` : 'La calaverita abierta (no hay ninguna)' },
+    { id: 'actual', label: app.session ? `La abierta: «${shortTitle(app.session.poem.title)}»` : 'La calaverita abierta (no hay ninguna)' },
     { id: 'ejemplo', label: 'Una calaverita de ejemplo para este nivel' },
   ], app.session ? 'actual' : 'ejemplo');
   const keyToggle = checkbox('Incluir la clave de respuestas (se imprime en página aparte)', true);
