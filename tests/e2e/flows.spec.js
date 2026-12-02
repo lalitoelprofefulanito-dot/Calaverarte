@@ -202,6 +202,7 @@ test.describe('CalaverArte', () => {
         const widths = `body ${document.body.scrollWidth}, main ${document.querySelector('main').scrollWidth}, viewport ${width}`;
         return { overflow: document.documentElement.scrollWidth - width, culprits: [...inner.slice(0, 5).map(describe), ...texts, widths] };
       });
+      if (overflow > 1) await page.screenshot({ path: test.info().outputPath(`desborde-${view}.png`), fullPage: true });
       expect(overflow, `desbordamiento en ${view}: ${culprits.join(' | ') || 'sin elemento identificado'}`).toBeLessThanOrEqual(1);
     }
   });

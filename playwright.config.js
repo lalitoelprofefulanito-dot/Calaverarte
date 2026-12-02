@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   fullyParallel: false,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4173', trace: 'off' },
+  use: { baseURL: 'http://localhost:4173', trace: 'off', screenshot: 'only-on-failure' },
   webServer: {
     command: 'npm run build:single && npm run preview',
     url: 'http://localhost:4173',
