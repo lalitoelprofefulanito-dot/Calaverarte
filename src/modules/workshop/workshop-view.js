@@ -74,7 +74,7 @@ export function renderWorkshop() {
     const m = meterOf(verseInput.value);
     const adjust = m.ending === 'aguda' ? '+1 por terminar en aguda' : m.ending === 'esdrujula' ? '−1 por terminar en esdrújula' : 'sin ajuste (termina en llana)';
     verseOut.append(
-      el('p', { class: 'syllables' }, words.map((w) => el('span', { style: { marginRight: '0.6em' } }, syllableView(w)))),
+      el('p', { class: 'syllables syllables--line' }, words.map((w) => syllableView(w))),
       el('p', {}, `Sílabas gramaticales: ${m.syllables} · sinalefas: ${m.synalephas} · ${adjust}.`),
       el('p', {}, el('strong', {}, `Medida aproximada: ${m.metric} sílabas métricas`), m.metric === 8 ? ' (octosílabo, la medida más común en calaveritas).' : '.'),
       el('p', { class: 'hint' }, 'El conteo no resuelve todos los hiatos ni las licencias poéticas. Léelo en voz alta para confirmar.'));
