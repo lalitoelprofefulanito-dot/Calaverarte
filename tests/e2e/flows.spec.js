@@ -191,8 +191,16 @@ test.describe('CalaverArte', () => {
         const wide = all.filter((n) => !clipped(n)).length ? all.filter((n) => !clipped(n)) : all;
         // Solo los más internos: los que no contienen a otro culpable.
         const inner = wide.filter((n) => !wide.some((m) => m !== n && n.contains(m)));
+        // Texto que se sale de su caja (una palabra o raya muy larga que no se parte).
+        const texts = [];
+        const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+        for (let t = walker.nextNode(); t && texts.length < 3; t = walker.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          if (range.getBoundingClientRect().right > width + 1) texts.push(`texto «${t.textContent.trim().slice(0, 50)}» en ${describe(t.parentElement)}`);
+        }
         const widths = `body ${document.body.scrollWidth}, main ${document.querySelector('main').scrollWidth}, viewport ${width}`;
-        return { overflow: document.documentElement.scrollWidth - width, culprits: [...inner.slice(0, 5).map(describe), widths] };
+        return { overflow: document.documentElement.scrollWidth - width, culprits: [...inner.slice(0, 5).map(describe), ...texts, widths] };
       });
       expect(overflow, `desbordamiento en ${view}: ${culprits.join(' | ') || 'sin elemento identificado'}`).toBeLessThanOrEqual(1);
     }
