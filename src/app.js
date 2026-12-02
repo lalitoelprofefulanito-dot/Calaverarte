@@ -8,7 +8,10 @@ import { createPoemRepository } from './storage/repositories.js';
 import { createPreferencesService } from './modules/settings/preferences-service.js';
 import { EditorSession } from './modules/editor/editor-session.js';
 import { createRouter, ROUTES } from './router.js';
-import { icon } from './core/ui-kit.js';
+import { icon, button } from './core/ui-kit.js';
+import { downloadText } from './core/dom.js';
+import { buildExport, exportFileName } from './modules/export/json-service.js';
+import { backupStatus, reminderMessage, snoozeUntil } from './modules/export/backup-reminder.js';
 
 import { renderHome } from './modules/home/home-view.js';
 import { renderGenerator } from './modules/generator/generator-view.js';
@@ -128,7 +131,56 @@ export function createApp() {
     const saved = await app.repo.save(app.session.poem);
     app.session.markSaved(saved);
     app.bus.emit('session:saved');
+    app.requestPersistOnce();
     return saved;
+  };
+
+  /**
+   * La primera vez que se guarda una obra, pide al navegador que no borre los
+   * datos aunque falte espacio. Solo se pide una vez; Configuración permite
+   * pedirlo de nuevo.
+   */
+  app.requestPersistOnce = async () => {
+    if (app.prefs.get().persistRequested) return;
+    app.prefs.set({ persistRequested: true });
+    try {
+      if (navigator.storage?.persist && !(await navigator.storage.persisted?.())) await navigator.storage.persist();
+    } catch { /* algunos navegadores no lo permiten: el recordatorio de respaldo sigue activo */ }
+  };
+
+  /** Descarga el respaldo completo y registra la fecha para el recordatorio. */
+  app.downloadBackup = async () => {
+    try {
+      const poems = await app.repo.list();
+      if (!poems.length) { app.toast('No hay obras para respaldar.', 'warning'); return false; }
+      downloadText(exportFileName(poems), buildExport(poems));
+      app.prefs.set({ lastBackupAt: new Date().toISOString(), backupSnoozeUntil: null });
+      app.toast(`Respaldo de ${poems.length} obra(s) descargado. Guárdalo en una memoria USB, en tu correo o en la nube.`, 'success');
+      app.bus.emit('backup:done');
+      return true;
+    } catch (error) {
+      app.reportError(error);
+      return false;
+    }
+  };
+
+  /**
+   * Aviso de respaldo para el inicio y la biblioteca. Devuelve un nodo vacío
+   * cuando no hace falta recordarlo.
+   */
+  app.backupReminder = (poems) => {
+    const holder = el('div');
+    const status = backupStatus(poems, app.prefs.get());
+    if (!status.show) return holder;
+    holder.append(el('section', { class: 'backup-banner', role: 'region', 'aria-labelledby': 'respaldo-titulo' },
+      el('div', { class: 'backup-banner__text' },
+        el('h2', { id: 'respaldo-titulo' }, 'Haz un respaldo de tus calaveritas'),
+        el('p', {}, reminderMessage(status)),
+        el('p', {}, 'Si se borran los datos del navegador o cambias de equipo, el respaldo es la única forma de recuperarlas.')),
+      el('div', { class: 'row' },
+        button('Descargar respaldo ahora', { variant: 'accent', iconName: 'save', onClick: async () => { if (await app.downloadBackup()) clear(holder); } }),
+        button('Recordármelo después', { onClick: () => { app.prefs.set({ backupSnoozeUntil: snoozeUntil() }); clear(holder); } }))));
+    return holder;
   };
 
   app.go = (path) => app.router.go(path);

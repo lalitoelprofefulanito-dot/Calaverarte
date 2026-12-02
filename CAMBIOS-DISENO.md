@@ -16,9 +16,9 @@ Después sube estos archivos a `main`. La pestaña **Actions** compila (`npm run
 - `.github/workflows/deploy.yml`: la publicación ya no depende de las pruebas (corren aparte y avisan si fallan).
 - `public/favicon.svg`, `manifest.webmanifest`, `index.html`: colores nuevos.
 
-## Publicación sin Actions
-`docs/index.html` es la app ya compilada en un solo archivo. En Settings → Pages elige
-*Deploy from a branch* → rama `main` → carpeta `/docs`.
+## Publicación sin Actions (ya no se usa)
+Antes, `docs/index.html` era una copia manual de la app en un solo archivo. Desde el 2 de diciembre de 2026
+esa copia se genera sola en cada publicación (ver abajo).
 
 ## Fusión del 28 de octubre de 2026
 Se tomó este repositorio como base y se conservaron todos sus cambios de diseño (paleta, portada ilustrada, papel picado, créditos, flujo de publicación y `docs/`). Se integraron:
@@ -32,3 +32,8 @@ Se tomó este repositorio como base y se conservaron todos sus cambios de diseñ
 - El botón «Ver el instructivo (PDF)», el enlace del pie de página y el de *Autoría y créditos* abren el instructivo en Google Drive. Se quitó la copia local del PDF para que haya una sola versión.
 - Instructivo actualizado a 9 páginas: se añadieron las páginas 7 a 9 («Novedades») sobre el dato «¿Qué haría frente a la Muerte?», la ayuda al escribir los datos, el hilo conductor, el contador de sílabas, las guías, la revisión de octosílabos y *Autoría y créditos*. Para actualizarlo sin cambiar el enlace: en Drive, *Administrar versiones → Subir nueva versión*.
 - Resumen ejecutivo corregido (35 cambios con control de cambios): resultados no medidos replanteados como pendientes, cita de la antología de Zavala Armenta corregida (2021, libro electrónico), ejemplos sustituidos por versos verificados de ocho sílabas con rima consonante y recomendación de IA alineada con el motor local sin conexión.
+
+## Ajustes del 2 de diciembre de 2026
+- **Recordatorio de respaldo:** aviso en Inicio y Biblioteca cuando hay calaveritas sin respaldar (sin ningún respaldo, a los 7 días o con 5 obras pendientes), con «Descargar respaldo ahora» y «Recordármelo después» (3 días). Configuración muestra la fecha del último respaldo. Al guardar la primera obra se pide almacenamiento persistente.
+- **Una sola fuente de publicación:** Actions ejecuta `npm run build:single` y publica el sitio junto con `calaverarte-sin-conexion.html`, que se descarga en *Autoría y créditos*. Se eliminaron `docs/index.html` y la copia duplicada del resumen ejecutivo en `docs/`; la única copia está en `public/`. La publicación desde la rama `/docs` ya no se usa.
+- **Más navegadores:** las pruebas de extremo a extremo incluyen Firefox, Safari (WebKit) e iPhone, en la nueva tarea «navegadores» de Actions. Se añadió `docs/lista-prueba-dispositivos.md` para revisar un dispositivo real.

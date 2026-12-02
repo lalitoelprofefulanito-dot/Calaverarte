@@ -7,6 +7,9 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   fontFamily: 'arial',
   reduceMotion: false,
   lastPoemId: null,
+  lastBackupAt: null,
+  backupSnoozeUntil: null,
+  persistRequested: false,
 });
 
 export const THEMES = [
@@ -61,5 +64,12 @@ function sanitize(value) {
   if (UI_FONTS.some((f) => f.id === value.fontFamily)) prefs.fontFamily = value.fontFamily;
   prefs.reduceMotion = Boolean(value.reduceMotion);
   prefs.lastPoemId = typeof value.lastPoemId === 'string' ? value.lastPoemId.slice(0, 120) : null;
+  prefs.lastBackupAt = isDate(value.lastBackupAt) ? value.lastBackupAt : null;
+  prefs.backupSnoozeUntil = isDate(value.backupSnoozeUntil) ? value.backupSnoozeUntil : null;
+  prefs.persistRequested = Boolean(value.persistRequested);
   return prefs;
+}
+
+function isDate(value) {
+  return typeof value === 'string' && value.length <= 40 && Number.isFinite(Date.parse(value));
 }

@@ -24,7 +24,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # Compila el sitio y, en la misma pasada, la versión de un solo archivo
+      # (dist/calaverarte-sin-conexion.html). Ya no hay copias manuales en docs/.
+      - run: npm run build:single
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -52,3 +54,24 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+
+  # Pruebas de extremo a extremo en Chrome, Firefox y el motor de Safari
+  # (WebKit), en escritorio y en celular. Tampoco bloquean la publicación.
+  navegadores:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-navegadores
+          path: test-results/
+          retention-days: 14

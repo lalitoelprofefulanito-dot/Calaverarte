@@ -290,6 +290,40 @@ test.describe('CalaverArte', () => {
     await expect(page.getByRole('link', { name: 'Abrir en Drive' })).toHaveAttribute('href', 'https://drive.google.com/file/d/1ClMbu0ezm5DUkYiqJOFGwl8I9KV_FO4w/view?usp=sharing');
     const docx = await page.request.get('/resumen-ejecutivo-calaveritas.docx');
     expect(docx.status()).toBe(200);
+    // La versión de un solo archivo sale de la misma compilación que el sitio.
+    await expect(page.getByRole('link', { name: 'Descargar' }).last()).toHaveAttribute('href', './calaverarte-sin-conexion.html');
+    const single = await page.request.get('/calaverarte-sin-conexion.html');
+    expect(single.status()).toBe(200);
+    expect(await single.text()).toContain('CalaverArte');
+  });
+
+  test('Respaldo: el aviso aparece con obras sin respaldar y se quita al descargar', async ({ page }) => {
+    await page.goto('/#/inicio');
+    await expect(page.getByRole('heading', { name: 'Haz un respaldo de tus calaveritas' })).toHaveCount(0);
+    await createPoem(page, { name: 'Respaldina' });
+    await page.goto('/#/inicio');
+    const banner = page.locator('.backup-banner');
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText('todavía no has descargado ningún respaldo');
+    const download = page.waitForEvent('download');
+    await banner.getByRole('button', { name: 'Descargar respaldo ahora' }).click();
+    const data = JSON.parse(fs.readFileSync(await (await download).path(), 'utf8'));
+    expect(data.poems.some((p) => p.params.names === 'Respaldina')).toBe(true);
+    await expect(banner).toHaveCount(0);
+    await page.goto('/#/biblioteca');
+    await expect(page.locator('.backup-banner')).toHaveCount(0);
+    await page.goto('/#/configuracion');
+    await expect(page.getByText(/Último respaldo:/)).toBeVisible();
+  });
+
+  test('Respaldo: «Recordármelo después» pospone el aviso', async ({ page }) => {
+    await createPoem(page, { name: 'Pospuesto' });
+    await page.goto('/#/biblioteca');
+    await page.locator('.backup-banner').getByRole('button', { name: 'Recordármelo después' }).click();
+    await expect(page.locator('.backup-banner')).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.poem-item').first()).toBeVisible();
+    await expect(page.locator('.backup-banner')).toHaveCount(0);
   });
 
   test('Validación guiada: sugiere la forma correcta y el editor cuenta sílabas', async ({ page }) => {

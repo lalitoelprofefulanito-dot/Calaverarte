@@ -160,7 +160,7 @@ function referencesCard(app) {
 function documentsCard() {
   return el('section', { class: 'card', 'aria-labelledby': 'credits-docs' },
     el('h2', { id: 'credits-docs' }, 'Documentos del proyecto'),
-    el('ul', { class: 'credits__docs' }, Object.values(DOCUMENTS).map((doc) => el('li', {},
+    el('ul', { class: 'credits__docs' }, Object.values(DOCUMENTS).filter((doc) => !(doc.onlineOnly && location.protocol === 'file:')).map((doc) => el('li', {},
       el('p', {}, el('strong', {}, doc.title), el('br'), el('span', { class: 'hint' }, doc.detail)),
       doc.external
         ? el('a', { class: 'btn btn--secondary', href: doc.href, target: '_blank', rel: 'noopener noreferrer' }, icon('book'), 'Abrir en Drive')

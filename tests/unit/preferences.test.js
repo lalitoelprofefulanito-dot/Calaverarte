@@ -23,6 +23,11 @@ describe('preferencias y diseño', () => {
     expect(service.get().theme).toBe('claro');
     expect(service.set({ theme: 'oscuro' })).toBe(false);
   });
+  it('guarda las fechas del respaldo y descarta valores inválidos', () => {
+    const storage = memoryStorage();
+    createPreferencesService(storage).set({ lastBackupAt: '2026-12-01T10:00:00.000Z', backupSnoozeUntil: 'mañana', persistRequested: 1 });
+    expect(createPreferencesService(storage).get()).toMatchObject({ lastBackupAt: '2026-12-01T10:00:00.000Z', backupSnoozeUntil: null, persistRequested: true });
+  });
   it('limita los valores de diseño', () => {
     expect(sanitizeDesign({ fontSize: 99, lineHeight: 0, preset: 'x' })).toMatchObject({ fontSize: 34, lineHeight: 1.3, preset: 'tradicional' });
   });

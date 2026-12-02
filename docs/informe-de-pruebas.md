@@ -13,6 +13,8 @@ Versiones: Vite 6.4.4, Vitest 4.1.11, Playwright 1.56.0 (Chromium 141), ESLint 9
 | Compilación | `npm run build` | Correcta: 166,6 KB de JS (58,3 KB comprimido) |
 | Archivo único | `npm run build:single` | `calaverarte.html` de 194 KB, copiado a `docs/index.html`; probado abierto desde disco |
 
+**Actualización del 2 de diciembre de 2026.** `npm run lint` sin errores; `npm test`: **172 de 172** en 19 archivos (se añadieron el recordatorio de respaldo y sus preferencias); `npm run test:e2e` en Chrome de escritorio y Pixel 7: **45 aprobadas, 1 omitida**, incluidas las nuevas pruebas del respaldo y de la descarga sin conexión. La versión de un solo archivo ahora se publica como `calaverarte-sin-conexion.html` y ya no se copia a `docs/index.html`. Firefox, Safari (WebKit) e iPhone se ejecutan en la tarea «navegadores» de GitHub Actions; no se pudieron correr en el entorno local de esta actualización.
+
 ## Pruebas unitarias y de integración (Vitest)
 
 | Archivo | Pruebas | Cubre |

@@ -13,4 +13,12 @@ export const DOCUMENTS = {
     title: 'Resumen ejecutivo: análisis de las calaveritas literarias',
     detail: 'Documento de Word · investigación de base del proyecto',
   },
+  sinConexion: {
+    href: './calaverarte-sin-conexion.html',
+    download: 'CalaverArte-sin-conexion.html',
+    title: 'CalaverArte para usar sin internet',
+    detail: 'Toda la app en un solo archivo HTML · guárdalo en la computadora o en una USB y ábrelo con el navegador',
+    // Dentro de la propia copia sin conexión el enlace no tendría a dónde apuntar.
+    onlineOnly: true,
+  },
 };

@@ -1,8 +1,6 @@
-import { el } from '../../core/dom.js';
+import { el, formatDate } from '../../core/dom.js';
 import { button, viewHeader, field, select, checkbox } from '../../core/ui-kit.js';
 import { THEMES, FONT_SCALES, UI_FONTS } from './preferences-service.js';
-import { buildExport, exportFileName } from '../export/json-service.js';
-import { downloadText } from '../../core/dom.js';
 import { listProviders } from '../../adapters/generation-provider.js';
 
 export async function renderSettings(app) {
@@ -27,7 +25,9 @@ export async function renderSettings(app) {
       const estimate = await navigator.storage?.estimate?.();
       const persisted = await navigator.storage?.persisted?.();
       const used = estimate ? ` Espacio usado por este sitio: ${(estimate.usage / 1024).toFixed(0)} KB.` : '';
-      storageInfo.textContent = `${count} obra(s) guardada(s).${used} Almacenamiento persistente: ${persisted ? 'sí' : 'no (el navegador podría borrarlo si se queda sin espacio)'}.`;
+      const { lastBackupAt } = app.prefs.get();
+      const last = lastBackupAt ? ` Último respaldo: ${formatDate(lastBackupAt)}.` : ' Todavía no has descargado ningún respaldo.';
+      storageInfo.textContent = `${count} obra(s) guardada(s).${used} Almacenamiento persistente: ${persisted ? 'sí' : 'no (el navegador podría borrarlo si se queda sin espacio)'}.${last}`;
     } catch (error) {
       storageInfo.textContent = error.message;
     }
@@ -41,14 +41,7 @@ export async function renderSettings(app) {
   }
 
   async function backup() {
-    try {
-      const poems = await app.repo.list();
-      if (!poems.length) { app.toast('No hay obras para respaldar.', 'warning'); return; }
-      downloadText(exportFileName(poems), buildExport(poems));
-      app.toast(`Respaldo de ${poems.length} obra(s) descargado.`, 'success');
-    } catch (error) {
-      app.reportError(error);
-    }
+    if (await app.downloadBackup()) refreshStorage();
   }
 
   const provider = listProviders()[0];
@@ -71,6 +64,7 @@ export async function renderSettings(app) {
         el('li', {}, 'Tus calaveritas se guardan solo en este navegador (IndexedDB). No hay cuentas ni servidor.'),
         el('li', {}, 'El almacenamiento no está cifrado: cualquier persona con acceso a este dispositivo y navegador podría verlas.'),
         el('li', {}, 'Se pierden si borras los datos de navegación, usas una ventana privada o cambias de equipo. Por eso existe el respaldo.'),
+        el('li', {}, 'La app te recuerda descargar un respaldo cada 7 días, o antes si tienes 5 o más calaveritas nuevas o con cambios.'),
         el('li', {}, `La generación usa: ${provider.label}. No es inteligencia artificial y no envía nada a internet; la app bloquea toda conexión externa.`),
         el('li', {}, 'No hay publicidad ni estadísticas de uso.'))));
   refreshStorage();

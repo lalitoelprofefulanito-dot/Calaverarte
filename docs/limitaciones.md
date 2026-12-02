@@ -20,9 +20,9 @@
 - La calidad literaria, el humor y la coherencia global se declaran siempre «No verificable automáticamente».
 
 ## Aplicación
-- Los datos solo existen en el navegador del dispositivo, sin cifrar; se pierden si se borran los datos del navegador. Algunas ventanas privadas no permiten IndexedDB: la app lo informa.
+- Los datos solo existen en el navegador del dispositivo, sin cifrar; se pierden si se borran los datos del navegador. Algunas ventanas privadas no permiten IndexedDB: la app lo informa. Para reducir el riesgo, la app recuerda descargar un respaldo (cada 7 días o con 5 obras pendientes) y pide almacenamiento persistente al guardar la primera obra. No se cifra porque el riesgo real es perder las calaveritas, no que alguien las lea.
 - No hay sincronización entre dispositivos; para pasar obras se usa el respaldo JSON.
 - **PDF:** la app abre el diálogo de impresión del navegador; el PDF lo genera el navegador con «Guardar como PDF». La app no crea archivos PDF.
 - Las sugerencias del evaluador se aplican editando el verso (botón «Editar este verso»); no hay corrección automática.
-- La versión de un solo archivo (`dist-single`) no incluye la política de seguridad, porque esta no admite código incrustado. El código es el mismo y no hace peticiones de red.
-- Las pruebas de extremo a extremo se ejecutaron en Chromium (escritorio y emulación de Pixel 7). No se probaron Firefox ni Safari.
+- La versión de un solo archivo (`calaverarte-sin-conexion.html`) no incluye la política de seguridad, porque esta no admite código incrustado. El código es el mismo y no hace peticiones de red. Se genera en la misma compilación que el sitio.
+- Las pruebas de extremo a extremo están configuradas para Chrome (escritorio y Pixel 7), Firefox y WebKit (escritorio e iPhone 13) y corren en GitHub Actions. WebKit se parece a Safari pero no es idéntico: para un iPhone o iPad real está la [lista de prueba manual](lista-prueba-dispositivos.md).

@@ -34,7 +34,8 @@ npm install
 npm run dev          # servidor de desarrollo en http://localhost:5173
 npm run build        # compilación de producción en dist/
 npm run preview      # sirve dist/ en http://localhost:4173
-npm run build:single # dist-single/calaverarte.html: toda la app en un solo archivo
+npm run build:single # compila y además crea la versión de un solo archivo
+                     # (dist/calaverarte-sin-conexion.html y dist-single/calaverarte.html)
 ```
 
 ## Pruebas
@@ -42,25 +43,26 @@ npm run build:single # dist-single/calaverarte.html: toda la app en un solo arch
 ```bash
 npm run lint         # ESLint: código sin uso, eval prohibido, innerHTML restringido
 npm test             # Vitest: pruebas unitarias, de integración y 30 casos literarios
-npx playwright install chromium   # solo la primera vez
-npm run test:e2e     # Playwright: flujos completos en escritorio y móvil
+npx playwright install chromium firefox webkit   # solo la primera vez
+npm run test:e2e     # Playwright: Chrome, Android, Firefox, Safari (WebKit) e iPhone
 ```
+
+En GitHub Actions, la tarea **navegadores** corre las pruebas de extremo a extremo en los cinco perfiles. Para revisar un iPhone o iPad real, usa la [lista de prueba manual](docs/lista-prueba-dispositivos.md).
 
 `npm test` reescribe `docs/informe-casos-literarios.md` con los 30 poemas de prueba y sus métricas. Resultados de la última ejecución: [docs/informe-de-pruebas.md](docs/informe-de-pruebas.md).
 
 ## Documentos del proyecto
 
 - **Instructivo para familias (PDF):** vive en Google Drive (https://drive.google.com/file/d/1ClMbu0ezm5DUkYiqJOFGwl8I9KV_FO4w/view). El aviso destacado al inicio de la portada y el pie de página lo abren en una pestaña nueva. Para actualizarlo sin cambiar el enlace, en Drive usa *Administrar versiones → Subir nueva versión*.
-- `public/resumen-ejecutivo-calaveritas.docx`: resumen ejecutivo de la investigación de base (versión corregida). Se descarga en *Autoría y créditos*.
+- `public/resumen-ejecutivo-calaveritas.docx`: resumen ejecutivo de la investigación de base (versión corregida). Es la **única copia** en el repositorio y se descarga en *Autoría y créditos*.
+- **CalaverArte para usar sin internet:** la app en un solo archivo HTML. Se genera en cada publicación y se descarga en *Autoría y créditos*.
 - La sección *Autoría y créditos* (`#/creditos`) se enlaza desde el pie de página, la portada y Configuración; no aparece en el menú principal para que coincida con el instructivo.
 
 ## Publicación
 
 La carpeta `dist/` es un sitio estático: sirve en cualquier hosting con HTTPS (GitHub Pages, Netlify, Cloudflare Pages). La base relativa (`base: './'`) permite publicarla en una subcarpeta.
 
-**Sin Actions:** `docs/index.html` es la app compilada en un solo archivo, junto con el documento de Word. En *Settings → Pages* elige *Deploy from a branch* → `main` → `/docs`. Regénerala con `npm run build:single` y copia `dist-single/calaverarte.html` a `docs/index.html` cada vez que cambie la app.
-
-**GitHub Pages con Actions:** sube el repositorio y activa *Settings → Pages → Source: GitHub Actions*. El flujo `.github/workflows/deploy.yml` ejecuta lint y pruebas, compila y publica en cada `push` a `main`. Después abre la dirección publicada y crea una calaverita para verificarla.
+**Una sola fuente de publicación.** El sitio se publica solo con GitHub Actions (*Settings → Pages → Source: GitHub Actions*). En cada `push` a `main`, el flujo `.github/workflows/deploy.yml` ejecuta `npm run build:single`, que compila el sitio y, en la misma pasada, la versión de un solo archivo (`calaverarte-sin-conexion.html`). Por eso las dos versiones ya no pueden desfasarse y ya no existe la copia manual `docs/index.html`. Las tareas **pruebas** y **navegadores** corren aparte: avisan si algo falla, pero no impiden publicar. Después de cada publicación, abre la dirección publicada y crea una calaverita para verificarla.
 
 La compilación incluye una política de seguridad (`connect-src 'none'`) que impide cualquier conexión de red desde la app.
 
@@ -85,13 +87,14 @@ src/
     workshop/         buscador de rimas y contador de sílabas
     home/             inicio
 tests/  unit/  integration/  e2e/
-docs/   modelo de datos, limitaciones, informe de pruebas, casos literarios
+docs/   modelo de datos, limitaciones, informe de pruebas, casos literarios, lista de prueba manual
 ```
 
 ## Privacidad
 
 - Las obras se guardan en IndexedDB y las preferencias en localStorage, **solo en este navegador**.
 - El almacenamiento **no está cifrado** y se pierde si se borran los datos del navegador: usa *Biblioteca → Descargar respaldo completo*.
+- **Recordatorio de respaldo:** el Inicio y la Biblioteca muestran un aviso cuando hay calaveritas sin respaldar y no hay ningún respaldo, cuando pasaron 7 días desde el último o cuando hay 5 o más obras pendientes. «Recordármelo después» lo pospone 3 días. Al guardar la primera obra, la app pide al navegador almacenamiento persistente.
 - Sin cuentas, sin servidor, sin telemetría, sin dependencias en tiempo de ejecución.
 
 ## Integración futura con IA

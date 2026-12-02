@@ -5,10 +5,12 @@ import { DOCUMENTS } from './documents.js';
 import { icon } from '../../core/ui-kit.js';
 
 export async function renderHome(app) {
+  let all = [];
   let recent = [];
   let storageProblem = null;
   try {
-    recent = (await app.repo.list()).slice(0, 3);
+    all = await app.repo.list();
+    recent = all.slice(0, 3);
   } catch (error) {
     storageProblem = error.message;
   }
@@ -62,5 +64,5 @@ export async function renderHome(app) {
     el('h2', { id: 'accesos' }, 'Más herramientas'),
     el('div', { class: 'grid grid--2' }, links.map(([id, title, text]) => el('a', { class: 'card card--link', href: `#/${id}` }, el('h3', {}, title), el('p', {}, text)))));
 
-  return el('div', { class: 'stack' }, guide, hero, pasos, recentSection, quick);
+  return el('div', { class: 'stack' }, app.backupReminder(all), guide, hero, pasos, recentSection, quick);
 }

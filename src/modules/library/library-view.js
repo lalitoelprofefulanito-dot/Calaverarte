@@ -7,6 +7,7 @@ import { buildExport, exportFileName, parseImport, planImport, resolveConflicts,
 export async function renderLibrary(app) {
   let poems = [];
   const listArea = el('div', { 'aria-live': 'polite' });
+  const reminderArea = el('div');
   const importArea = el('div');
   const filters = {
     query: el('input', { type: 'search', id: 'bib-buscar', autocomplete: 'off' }),
@@ -21,6 +22,7 @@ export async function renderLibrary(app) {
   async function load() {
     try {
       poems = await app.repo.list();
+      clear(reminderArea).append(app.backupReminder(poems));
       renderList();
     } catch (error) {
       clear(listArea).append(el('p', { class: 'notice notice--warn', role: 'alert' }, error.message));
@@ -137,9 +139,10 @@ export async function renderLibrary(app) {
 
   const node = el('div', { class: 'stack' },
     viewHeader('Biblioteca', 'Tus calaveritas guardadas en este dispositivo.'),
+    reminderArea,
     el('p', { class: 'notice' }, 'Se guardan en el navegador de este dispositivo. Si borras los datos de navegación o cambias de equipo, se pierden: descarga un respaldo de vez en cuando.'),
     el('div', { class: 'row' },
-      button('Descargar respaldo completo', { variant: 'primary', iconName: 'save', onClick: () => (poems.length ? exportPoems(poems) : app.toast('No hay obras para respaldar.', 'warning')) }),
+      button('Descargar respaldo completo', { variant: 'primary', iconName: 'save', onClick: async () => { if (await app.downloadBackup()) clear(reminderArea); } }),
       el('label', { for: 'bib-importar', class: 'btn btn--secondary', tabindex: '0', role: 'button', on: { keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } } } }, 'Importar respaldo'),
       fileInput),
     importArea,
