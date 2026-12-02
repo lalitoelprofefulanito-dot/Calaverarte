@@ -199,6 +199,10 @@ test.describe('CalaverArte', () => {
           range.selectNodeContents(t);
           if (range.getBoundingClientRect().right > width + 1) texts.push(`texto «${t.textContent.trim().slice(0, 50)}» en ${describe(t.parentElement)}`);
         }
+        // Cajas cuyo contenido es más ancho que ellas (incluye adornos ::before/::after).
+        const boxes = [...document.querySelector('main').querySelectorAll('*')].filter((n) => getComputedStyle(n).overflowX === 'visible' && n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0);
+        const innerBoxes = boxes.filter((n) => !boxes.some((m) => m !== n && n.contains(m)));
+        texts.push(...innerBoxes.slice(0, 3).map((n) => `caja ${describe(n)} con contenido de ${n.scrollWidth} px`));
         const widths = `body ${document.body.scrollWidth}, main ${document.querySelector('main').scrollWidth}, viewport ${width}`;
         return { overflow: document.documentElement.scrollWidth - width, culprits: [...inner.slice(0, 5).map(describe), ...texts, widths] };
       });
