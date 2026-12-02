@@ -55,8 +55,11 @@
 .stack > * + * { margin-top: var(--space-4); }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 
+/* Las columnas pueden encogerse por debajo de su contenido (Safari no encoge
+   un <select> con opciones largas si la columna es «1fr»). */
+.split > *, .grid > * { min-width: 0; }
 @media (max-width: 900px) {
-  .split { grid-template-columns: 1fr; }
+  .split { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 1100px) {

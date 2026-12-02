@@ -234,11 +234,14 @@ details > summary { cursor: pointer; font-weight: bold; min-height: var(--tap); 
   .btn--guide { width: 100%; font-size: 1.05rem; padding: 0 var(--space-3); white-space: nowrap; }
   .guide-banner__actions { gap: 0; }
 }
+@media (max-width: 360px) { .btn--guide { white-space: normal; text-align: center; } }
 .app-footer__links { margin-top: var(--space-2) !important; }
 .app-footer__links a { font-weight: bold; }
 .credits__docs { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
 .credits__docs li { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-3); }
 .credits__docs p { margin: 0; }
+/* Texto de los prompts: conserva los saltos de línea pero se ajusta al ancho. */
+.credits__prompt-text { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 
 /* Conteo de sílabas en el editor y correcciones guiadas del formulario */
 .verse-row { grid-template-columns: 2rem 1fr auto auto; }

@@ -169,7 +169,7 @@ test.describe('CalaverArte', () => {
 
   test('CA-13: ninguna vista se desborda horizontalmente', async ({ page }) => {
     await createPoem(page);
-    for (const view of VIEWS) {
+    for (const view of [...VIEWS, 'creditos']) {
       await page.goto(`/#/${view}`);
       await expect(page.locator('h1')).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
