@@ -103,24 +103,29 @@ export function renderGenerator(app) {
     wrapper.append(box);
   }
 
+  // Evita que un doble toque o doble clic genere y guarde dos calaveritas.
+  let busy = false;
+  const release = () => { busy = false; submit.disabled = false; submit.textContent = 'Generar calaverita'; };
+
   async function onSubmit(event) {
     event.preventDefault();
+    if (busy) return;
+    busy = true;
+    submit.disabled = true;
     const raw = readForm();
     app.lastForm = raw;
     Object.values(fields).forEach((f) => { setFieldError(f, null); f.querySelector('.field-fix')?.remove(); });
     summary.hidden = true;
     try {
       const { poem, warnings } = generatePoem(raw);
-      if (!(await app.setSession(poem))) return;
-      submit.disabled = true;
+      if (!(await app.setSession(poem))) { release(); return; }
       submit.textContent = 'Guardando…';
       await app.saveSession();
       app.pendingWarnings = warnings;
       app.toast('Calaverita generada y guardada en este dispositivo.', 'success');
       app.go('editor');
     } catch (error) {
-      submit.disabled = false;
-      submit.textContent = 'Generar calaverita';
+      release();
       if (error.fieldErrors) {
         const entries = Object.entries(error.fieldErrors);
         entries.forEach(([key, message]) => fields[fieldFor[key] || key] && setFieldError(fields[fieldFor[key] || key], message));

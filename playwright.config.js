@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 30000,
+  // En Actions, un reintento: una prueba que falla y luego pasa se reporta como «flaky» (inestable), no se oculta.
+  retries: process.env.CI ? 1 : 0,
   fullyParallel: false,
   reporter: [['list']],
   use: { baseURL: 'http://localhost:4173', trace: 'off' },

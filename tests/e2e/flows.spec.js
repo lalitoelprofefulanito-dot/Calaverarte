@@ -120,6 +120,15 @@ test.describe('CalaverArte', () => {
     await expect(page.getByText('Ninguna obra coincide')).toBeVisible();
   });
 
+  test('Generar: un doble clic crea una sola calaverita', async ({ page }) => {
+    await page.goto('/#/crear');
+    await page.fill('#f-names', 'Doblete');
+    await page.getByRole('button', { name: 'Generar calaverita' }).dblclick();
+    await expect(page).toHaveURL(/#\/editor/);
+    await page.goto('/#/biblioteca');
+    await expect(page.locator('.poem-item').filter({ hasText: 'Doblete' })).toHaveCount(1);
+  });
+
   test('CA-10: un fallo de almacenamiento se informa sin romper la app', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'indexedDB', { value: { open() { const e = new Error('lleno'); e.name = 'QuotaExceededError'; throw e; } } });
@@ -172,8 +181,17 @@ test.describe('CalaverArte', () => {
     for (const view of [...VIEWS, 'creditos']) {
       await page.goto(`/#/${view}`);
       await expect(page.locator('h1')).toBeVisible();
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow, `desbordamiento en ${view}`).toBeLessThanOrEqual(1);
+      const { overflow, culprits } = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth;
+        const scrolls = (node) => ['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(node).overflowX);
+        const clipped = (node) => { for (let a = node.parentElement; a; a = a.parentElement) if (scrolls(a)) return true; return false; };
+        const describe = (node) => `${node.tagName.toLowerCase()}${node.className && typeof node.className === 'string' ? '.' + node.className.trim().split(/\s+/).join('.') : ''} «${(node.textContent || '').trim().slice(0, 40)}» (${Math.round(node.getBoundingClientRect().width)} px)`;
+        const wide = [...document.querySelector('main').querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > width + 1 && !clipped(n));
+        // Solo los más internos: los que no contienen a otro culpable.
+        const inner = wide.filter((n) => !wide.some((m) => m !== n && n.contains(m)));
+        return { overflow: document.documentElement.scrollWidth - width, culprits: inner.slice(0, 5).map(describe) };
+      });
+      expect(overflow, `desbordamiento en ${view}: ${culprits.join(' | ') || 'sin elemento identificado'}`).toBeLessThanOrEqual(1);
     }
   });
 
