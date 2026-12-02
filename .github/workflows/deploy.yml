@@ -58,7 +58,8 @@ jobs:
   # Pruebas de extremo a extremo en Chrome, Firefox y el motor de Safari
   # (WebKit), en escritorio y en celular. Tampoco bloquean la publicación.
   navegadores:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 no instala navegadores en ubuntu-latest (26.04); 24.04 sí está soportado.
+    runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
