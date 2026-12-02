@@ -51,6 +51,10 @@ input[type="range"] { width: 100%; min-height: var(--tap); accent-color: var(--c
 
 /* Tarjetas y paneles */
 .card { background: var(--color-surface); border: 2px solid var(--color-border); border-top: 6px solid var(--ambar); border-radius: var(--radius-m); padding: var(--space-4); }
+/* Safari de iPhone cuenta el texto completo de la opción elegida en un <select> y
+   ensanchaba la página. La tarjeta recorta lo que se salga en horizontal; su margen
+   interior deja espacio para el contorno de foco. */
+.card { overflow-x: clip; }
 .card h3 { margin-bottom: var(--space-2); }
 .card--link { display: block; text-decoration: none; color: inherit; }
 .card--link { transition: transform .15s ease, box-shadow .15s ease; }
