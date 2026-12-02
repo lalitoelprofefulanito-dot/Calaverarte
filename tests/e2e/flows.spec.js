@@ -186,10 +186,13 @@ test.describe('CalaverArte', () => {
         const scrolls = (node) => ['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(node).overflowX);
         const clipped = (node) => { for (let a = node.parentElement; a; a = a.parentElement) if (scrolls(a)) return true; return false; };
         const describe = (node) => `${node.tagName.toLowerCase()}${node.className && typeof node.className === 'string' ? '.' + node.className.trim().split(/\s+/).join('.') : ''} «${(node.textContent || '').trim().slice(0, 40)}» (${Math.round(node.getBoundingClientRect().width)} px)`;
-        const wide = [...document.querySelector('main').querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > width + 1 && !clipped(n));
+        const all = [...document.body.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > width + 1);
+        // Primero los que no están dentro de una caja con desplazamiento; si no hay, todos.
+        const wide = all.filter((n) => !clipped(n)).length ? all.filter((n) => !clipped(n)) : all;
         // Solo los más internos: los que no contienen a otro culpable.
         const inner = wide.filter((n) => !wide.some((m) => m !== n && n.contains(m)));
-        return { overflow: document.documentElement.scrollWidth - width, culprits: inner.slice(0, 5).map(describe) };
+        const widths = `body ${document.body.scrollWidth}, main ${document.querySelector('main').scrollWidth}, viewport ${width}`;
+        return { overflow: document.documentElement.scrollWidth - width, culprits: [...inner.slice(0, 5).map(describe), widths] };
       });
       expect(overflow, `desbordamiento en ${view}: ${culprits.join(' | ') || 'sin elemento identificado'}`).toBeLessThanOrEqual(1);
     }
